@@ -1,7 +1,9 @@
 /* global $ */
-// RadioText Cover Art — front-end (v1.3.1)
+// RadioText Cover Art — front-end (v1.4)
 
 (function () {
+
+    console.info('RadioText Cover Art 1.4.0 loaded');
 
     // ---------------------------------------------------------------
     // Settings — feel free to tweak these
@@ -71,8 +73,8 @@
                 }
                 .rt-coverart-box img {
                     display: block;
-                    object-fit: cover;
-                    border-radius: 8px;
+                    object-fit: contain;
+                    border-radius: 4px;
                     flex-shrink: 0;
                     cursor: pointer;
                 }
@@ -95,7 +97,7 @@
                 #rt-coverart-modal img {
                     max-width: 100%;
                     max-height: 55vh;
-                    border-radius: 12px;
+                    border-radius: 4px;
                     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
                     cursor: default;
                 }
@@ -180,7 +182,7 @@
                 .rt-ca-row select { background: #2f2f35; color: #fff; border: 0; border-radius: 8px; padding: 6px 8px; font-size: 14px; }
                 .rt-ca-hist-item { display: flex; align-items: center; gap: 10px; padding: 6px; border-radius: 10px; cursor: pointer; }
                 .rt-ca-hist-item:hover { background: rgba(255, 255, 255, 0.08); }
-                .rt-ca-hist-item img { width: 44px; height: 44px; border-radius: 6px; object-fit: cover; flex-shrink: 0; max-height: none; box-shadow: none; }
+                .rt-ca-hist-item img { width: 44px; height: 44px; border-radius: 4px; object-fit: contain; flex-shrink: 0; max-height: none; box-shadow: none; }
                 .rt-ca-hist-text { min-width: 0; flex: 1; text-align: left; }
                 .rt-ca-hist-text div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
                 .rt-ca-hist-sub { font-size: 12px; opacity: 0.6; }
@@ -205,7 +207,9 @@
                         flex-direction: row;
                         align-items: center;
                         justify-content: flex-start;
-                        order: 10;
+                        /* same order as #rt-container, so it sits directly below it */
+                        order: 2;
+                        margin-top: 0;
                     }
                     #rt-coverart-container-phone img {
                         width: 62px;
@@ -215,21 +219,46 @@
                     #rt-coverart-container-phone .rt-coverart-menu-btn {
                         margin-left: auto;
                     }
-                    #rt-coverart-container-phone .rt-coverart-caption { flex: 1; }
                     #rt-coverart-container-phone .rt-coverart-caption {
-                        display: -webkit-box;
-                        -webkit-box-orient: vertical;
-                        -webkit-line-clamp: 3;
-                        overflow: hidden;
-                        opacity: 0.85;
+                        flex: 1;
+                        min-width: 0;
                         margin-left: 12px;
                         text-align: left;
-                        font-size: 13px;
+                        font-size: 14px;
                         line-height: 1.35;
                     }
-                    #rt-container {
+                    #rt-coverart-container-phone .rt-coverart-caption-inner {
+                        display: flex;
+                        flex-direction: column;
+                        gap: 2px;
+                    }
+                    #rt-coverart-container-phone .rt-coverart-caption-artist,
+                    #rt-coverart-container-phone .rt-coverart-caption-title {
+                        display: -webkit-box;
+                        -webkit-box-orient: vertical;
+                        -webkit-line-clamp: 2;
+                        overflow: hidden;
+                        overflow-wrap: anywhere;
+                    }
+                    #rt-coverart-container-phone .rt-coverart-caption-title { font-weight: 600; }
+                    #rt-coverart-container-phone .rt-coverart-caption-artist { opacity: 0.75; font-size: 13px; }
+                    #rt-coverart-container-phone .rt-coverart-caption span:empty { display: none; }
+                    body:not(.rt-coverart-rt-box) #rt-container,
+                    body:not(.rt-coverart-rt-box) #rt-container:hover {
+                        background-color: transparent !important;
+                        backdrop-filter: none !important;
+                        box-shadow: none !important;
+                    }
+                    body.rt-coverart-rt-box #rt-container {
                         background-color: var(--color-1-transparent) !important;
                         backdrop-filter: blur(5px) !important;
+                        /* width and offset are measured from the cover panel, see alignRtBox() */
+                        width: var(--rt-coverart-rt-width, 90%) !important;
+                        position: relative !important;
+                        left: var(--rt-coverart-rt-shift, 0px) !important;
+                        padding: 8px 12px !important;
+                        margin-bottom: var(--rt-coverart-rt-gap, 20px) !important;
+                        box-sizing: border-box !important;
                     }
                 }
 
@@ -259,15 +288,17 @@
                         position: absolute;
                         inset: 8px;
                         display: flex;
+                        flex-direction: column;
                         align-items: center;
                         justify-content: center;
                         text-align: center;
+                        box-sizing: border-box;
                         background-color: rgba(0, 0, 0, 0.72);
                         color: #fff;
-                        border-radius: 8px;
-                        padding: 6px;
-                        font-size: 11px;
-                        line-height: 1.3;
+                        border-radius: 4px;
+                        padding: 28px 4px 4px;
+                        font-size: 10px;
+                        line-height: 1.25;
                         overflow: hidden;
                         opacity: 0;
                         pointer-events: none;
@@ -276,6 +307,23 @@
                     #rt-coverart-container-desktop:hover .rt-coverart-caption {
                         opacity: 1;
                     }
+                    #rt-coverart-container-desktop .rt-coverart-caption-inner {
+                        display: flex;
+                        flex-direction: column;
+                        gap: 3px;
+                        width: 100%;
+                    }
+                    #rt-coverart-container-desktop .rt-coverart-caption-artist,
+                    #rt-coverart-container-desktop .rt-coverart-caption-title {
+                        display: -webkit-box;
+                        -webkit-box-orient: vertical;
+                        -webkit-line-clamp: 2;
+                        overflow: hidden;
+                        overflow-wrap: anywhere;
+                    }
+                    #rt-coverart-container-desktop .rt-coverart-caption-artist { opacity: 0.8; }
+                    #rt-coverart-container-desktop .rt-coverart-caption-title { font-weight: 600; }
+                    #rt-coverart-container-desktop .rt-coverart-caption span:empty { display: none; }
                     #rt-coverart-container-desktop .rt-coverart-menu-btn {
                         position: absolute;
                         top: 12px;
@@ -292,7 +340,10 @@
     function boxHtml(id, defaultUrl) {
         return '<div id="' + id + '" class="rt-coverart-box">' +
                     '<img src="' + defaultUrl + '" alt="Cover art">' +
-                    '<div class="rt-coverart-caption">' + WAITING_TOOLTIP + '</div>' +
+                    '<div class="rt-coverart-caption"><div class="rt-coverart-caption-inner">' +
+                        '<span class="rt-coverart-caption-title">' + WAITING_TOOLTIP + '</span>' +
+                        '<span class="rt-coverart-caption-artist"></span>' +
+                    '</div></div>' +
                     '<button type="button" class="rt-coverart-menu-btn" title="History &amp; settings">&#9835;</button>' +
                 '</div>';
     }
@@ -329,7 +380,7 @@
     const SETTINGS_KEY = 'rtCoverart.settings';
     const HISTORY_KEY = 'rtCoverart.history';
     const HISTORY_MAX = 10;
-    const settings = { enabled: true, source: 'both' };
+    const settings = { enabled: true, source: 'both', rtBox: true };
     let history = [];
     let currentResult = null;
 
@@ -338,6 +389,7 @@
             const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null');
             if (s && typeof s === 'object') {
                 if (typeof s.enabled === 'boolean') settings.enabled = s.enabled;
+                if (typeof s.rtBox === 'boolean') settings.rtBox = s.rtBox;
                 if (['both', 'rt', 'ps'].indexOf(s.source) >= 0) settings.source = s.source;
             }
         } catch (e) {  }
@@ -345,6 +397,50 @@
             const h = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
             if (Array.isArray(h)) history = h.slice(0, HISTORY_MAX);
         } catch (e) {  }
+    }
+
+    function applyRtBoxStyle() {
+        $('body').toggleClass('rt-coverart-rt-box', settings.rtBox);
+        alignRtBox();
+    }
+
+    function alignRtBox() {
+        const rt = document.getElementById('rt-container');
+        const cover = document.getElementById('rt-coverart-container-phone');
+        if (!rt || !cover) return;
+
+        const c = cover.getBoundingClientRect();
+        if (!settings.rtBox || window.innerWidth > 768 || !c.width) {
+            rt.style.removeProperty('--rt-coverart-rt-width');
+            rt.style.removeProperty('--rt-coverart-rt-shift');
+            rt.style.removeProperty('--rt-coverart-rt-gap');
+            return;
+        }
+
+        const r = rt.getBoundingClientRect();
+        let below = Infinity;
+        document.querySelectorAll('[class^="panel-"], [class*=" panel-"]').forEach(function (el) {
+            if (el === rt || el.contains(rt) || rt.contains(el)) return;
+            const t = el.getBoundingClientRect();
+            if (!t.width || !t.height || getComputedStyle(el).display === 'none') return;
+            if (t.top < r.top + r.height / 2) return;
+            below = Math.min(below, t.top);
+        });
+        if (below !== Infinity) {
+            const gap = below - r.bottom;
+            const cur = parseFloat(rt.style.getPropertyValue('--rt-coverart-rt-gap'));
+            const base = isNaN(cur) ? 20 : cur;
+            if (gap < 19.5 || (gap > 20.5 && gap < 60 && base > 20)) {
+                rt.style.setProperty('--rt-coverart-rt-gap', Math.min(80, Math.max(20, base + 20 - gap)) + 'px');
+            }
+        }
+
+        rt.style.setProperty('--rt-coverart-rt-width', c.width + 'px');
+        const shift = parseFloat(rt.style.getPropertyValue('--rt-coverart-rt-shift')) || 0;
+        const delta = c.left - rt.getBoundingClientRect().left;
+        if (Math.abs(delta) > 0.5) {
+            rt.style.setProperty('--rt-coverart-rt-shift', (shift + delta) + 'px');
+        }
     }
 
     function saveSettings() {
@@ -483,6 +579,13 @@
             });
         $card.append($('<label class="rt-ca-row"><span>Song info source</span></label>').append($source));
 
+        const $rtBox = $('<input type="checkbox">').prop('checked', settings.rtBox).on('change', function () {
+            settings.rtBox = this.checked;
+            saveSettings();
+            applyRtBoxStyle();
+        });
+        $card.append($('<label class="rt-ca-row"><span>RadioText background (phone)</span></label>').append($rtBox));
+
         $card.append('<h3 style="margin-top:16px">Recently played</h3>');
         if (!history.length) {
             $card.append('<div class="rt-ca-empty">No songs detected yet.</div>');
@@ -578,10 +681,11 @@
         matchDesktopHeights();
     }
 
-    function showArt(url, tooltipText) {
-        const text = tooltipText || WAITING_TOOLTIP;
+    function showArt(url, artist, title) {
+        const $caption = $('.rt-coverart-box .rt-coverart-caption');
         $('.rt-coverart-box img').attr('src', url);
-        $('.rt-coverart-box .rt-coverart-caption').text(text);
+        $caption.find('.rt-coverart-caption-artist').text(artist || '');
+        $caption.find('.rt-coverart-caption-title').text(title || (artist ? '' : WAITING_TOOLTIP));
     }
 
     function clearToDefault() {
@@ -589,7 +693,7 @@
         currentSongChannel = null;
         currentResult = null;
         latestRequestId = ++requestCounter;
-        showArt(CONFIG.defaultImage || DEFAULT_IMAGE_URL, WAITING_TOOLTIP);
+        showArt(CONFIG.defaultImage || DEFAULT_IMAGE_URL);
     }
 
     function resetForNewStation() {
@@ -647,9 +751,6 @@
 
         currentSongKey = key;
         currentSongChannel = channelName;
-        const tooltip = (result.artistName && result.trackName)
-            ? `${result.artistName} — ${result.trackName}`
-            : '';
         currentResult = {
             artist: result.artistName || '',
             title: result.trackName || '',
@@ -660,7 +761,7 @@
             storeUrl: result.storeUrl || '',
             source: result.source || ''
         };
-        showArt(result.artwork, tooltip);
+        showArt(result.artwork, result.artistName, result.trackName);
         addHistory(result);
     }
 
@@ -835,6 +936,9 @@
             return;
         }
 
+        applyRtBoxStyle();
+        setInterval(alignRtBox, 1000);
+        $(window).on('resize orientationchange', alignRtBox);
         createModal();
 
         matchDesktopHeights();

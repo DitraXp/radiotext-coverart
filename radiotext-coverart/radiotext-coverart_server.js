@@ -1,4 +1,4 @@
-// RadioText Cover Art — server-side companion (v1.3.1)
+// RadioText Cover Art — server-side companion (v1.4)
 
 const router = require('../../server/endpoints');
 
@@ -30,7 +30,7 @@ async function fetchWithTimeout(url, timeoutMs = 5000) {
     try {
         const response = await fetch(url, {
             signal: controller.signal,
-            headers: { 'User-Agent': 'fm-dx-webserver-radiotext-coverart-plugin/1.1' }
+            headers: { 'User-Agent': 'fm-dx-webserver-radiotext-coverart-plugin/1.4' }
         });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return await response.json();
@@ -71,13 +71,20 @@ function fieldScore(candidate, wanted) {
     return 0;
 }
 
+const ARTIST_FILLER_WORDS = new Set(['the', 'and', 'n', 'x', 'feat', 'ft', 'featuring']);
+
+function artistWords(s) {
+    return normalize(s).split(' ').filter(x => x && !ARTIST_FILLER_WORDS.has(x));
+}
+
 function artistMatches(candidateArtist, wantedArtist) {
-    const c = normalize(candidateArtist);
-    const w = normalize(wantedArtist);
-    if (!c || !w) return false;
-    if (c.includes(w) || w.includes(c)) return true;
-    const cw = new Set(c.split(' ').filter(x => x.length >= 3));
-    return w.split(' ').filter(x => x.length >= 3).some(x => cw.has(x));
+    const c = artistWords(candidateArtist);
+    const w = artistWords(wantedArtist);
+    if (!c.length || !w.length) {
+        const exact = normalize(candidateArtist);
+        return !!exact && exact === normalize(wantedArtist);
+    }
+    return w.every(x => c.includes(x)) || c.every(x => w.includes(x));
 }
 
 function scoreCandidate(track, wantArtist, wantTitle) {
