@@ -23,6 +23,8 @@ identified.
 - **Info card** — tap the cover for a larger picture with title, artist,
   album and year (year when available), plus YouTube and Spotify search
   buttons and a link to the song on Apple Music or Deezer.
+- **Song info on hover** — on desktop, hover over the cover to see the
+  title and artist. On phones they're shown next to the cover.
 - **History** — the last 10 detected songs with cover, time and frequency.
   Tap one to open its info card. Saved in your browser.
 - **Settings panel** — the small ♫ button on the cover (on desktop it
@@ -53,7 +55,7 @@ Results are cached on the server for an hour.
    ```
    (`README.md` doesn't need to be copied — it's just documentation.)
 4. Start the webserver. You should see a console line like:
-   `Plugin RadioText Cover Art 2.6 initialized successfully.`
+   `Plugin RadioText Cover Art 1.4 initialized successfully.`
 5. Make sure it's enabled under admin **Settings → Plugins**.
 6. Restart the webserver once more (server-side scripts load at startup)
    and reload the page in your browser.
